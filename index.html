@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>РНП Наурыз — Июнь 2026</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f4f6fa;color:#1a2a3a;font-size:12px}
+h1{padding:10px 14px;background:#1f3864;color:#fff;font-size:14px;letter-spacing:.4px}
+.tabs{display:flex;gap:3px;padding:6px 10px;background:#dde4ef;border-bottom:2px solid #1f3864}
+.tabs button{padding:5px 16px;border:1px solid #9aaccf;border-radius:4px 4px 0 0;background:#eef2f8;color:#1f3864;cursor:pointer;font-size:12px;font-weight:600}
+.tabs button.active{background:#1f3864;color:#fff;border-color:#1f3864}
+.tab-content{display:none;padding:10px}
+.tab-content.active{display:block}
+.person-bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.person-bar button{padding:4px 10px;border:1px solid #9aaccf;border-radius:3px;background:#fff;color:#2f5597;cursor:pointer;font-size:11px;font-weight:500}
+.person-bar button.active{background:#2f5597;color:#fff;border-color:#2f5597}
+.tbl-wrap{overflow-x:auto;border:1px solid #c8d4e8;border-radius:4px;background:#fff}
+table{border-collapse:collapse;min-width:100%;white-space:nowrap}
+th,td{border:1px solid #d0daea;padding:3px 5px;text-align:center;vertical-align:middle}
+th{background:#dce6f1;color:#1a2a4a;font-weight:700;font-size:11px;position:sticky;top:0;z-index:2}
+th.metric-h{text-align:left;min-width:160px;position:sticky;left:0;z-index:3;background:#c5d4e8}
+td.metric-lbl{text-align:left;background:#eef2f8;color:#1a2a4a;font-size:11px;position:sticky;left:0;z-index:1;border-right:2px solid #2f5597;font-weight:500}
+td.metric-lbl.star{color:#7a4a00;font-weight:700;background:#fff8e0}
+td.metric-lbl.kpi{color:#1a5a1a;background:#edfaed}
+th.week-h{background:#c5d4e8}
+th.total-h{background:#b0c8e0;color:#0a2040;font-weight:700}
+th.plan-h{background:#d0e8d0;color:#1a4a1a;font-weight:700}
+th.wsep,td.wsep{border-left:2px solid #2f5597}
+td input[type=number]{width:54px;background:#fff;border:1px solid #9aaccf;color:#1a2a4a;border-radius:2px;padding:2px 3px;text-align:center;font-size:11px}
+td input[type=number]:focus{outline:none;border-color:#2f5597;background:#f0f5ff}
+td.calc{background:#f8faff;color:#1a4060;font-size:11px}
+td.calc.pct{color:#7a5000;background:#fffbf0}
+td.wtotal{background:#e8f0fa;color:#1a4a2a;font-weight:600}
+td.wtotal.pct{color:#7a5000;background:#fff8e0}
+td.mtotal{background:#c8e0c8;color:#0a3010;font-weight:700;border-left:2px solid #2f5597}
+td.mtotal.pct{color:#6a4400;background:#ffe8a0}
+td.plan-cell{background:#f0f8f0;color:#4a7a4a}
+td.plan-inp input[type=number]{background:#f0f8f0;border-color:#6a9a6a;color:#1a4a1a}
+td.kpi-row{background:#f5fff5}
+td.star-row{background:#fffdf0}
+td.from-l1{background:#e8f4ff;color:#0a2a5a;font-weight:600}
+.svod-section{margin-bottom:16px}
+.svod-section h3{color:#1f3864;margin-bottom:6px;font-size:12px;padding:4px 8px;background:#dce6f1;border-left:3px solid #2f5597;font-weight:700}
+.svod-table th{background:#dce6f1}
+.svod-table td{background:#f8faff}
+.svod-table td.name{text-align:left;font-weight:600;color:#1a2a4a}
+.svod-table td.good{color:#1a5a1a;font-weight:600}
+.svod-table td.warn{color:#7a4000;font-weight:600}
+.svod-table td.money{color:#4a3000;font-weight:600}
+.info-bar{color:#4a6a8a;font-size:11px;padding:4px 0 6px;font-style:italic}
+</style>
+</head>
+<body>
+<h1>📊 РНП Наурыз — Июнь 2026 &nbsp;|&nbsp; Ежедневная отчётность 16–30 июня</h1>
+<div class="tabs">
+  <button class="active" onclick="showTab('l1',this)">Линия 1 — Менеджеры</button>
+  <button onclick="showTab('l2',this)">Линия 2 — Клоузеры</button>
+  <button onclick="showTab('svod',this)">Сводка</button>
+</div>
+<div id="tab-l1" class="tab-content active">
+  <div class="person-bar" id="mgr-bar"></div>
+  <div class="info-bar">★ ПУ ПРОВЕДЕН — ключевой KPI Линии 1</div>
+  <div class="tbl-wrap" id="l1-table"></div>
+</div>
+<div id="tab-l2" class="tab-content">
+  <div class="person-bar" id="closer-bar"></div>
+  <div class="info-bar">★ ПРОДАЖИ — ключевой KPI Линии 2 &nbsp;|&nbsp; «Получено лидов после ПУ» — автоматически из Линии 1</div>
+  <div class="tbl-wrap" id="l2-table"></div>
+</div>
+<div id="tab-svod" class="tab-content">
+  <div id="svod-content"></div>
+</div>
+
+<script>
+const DAYS=[
+  {k:'d16',n:'16',dn:'Вт'},{k:'d17',n:'17',dn:'Ср'},{k:'d18',n:'18',dn:'Чт'},{k:'d19',n:'19',dn:'Пт'},
+  {k:'d22',n:'22',dn:'Пн'},{k:'d23',n:'23',dn:'Вт'},{k:'d24',n:'24',dn:'Ср'},{k:'d25',n:'25',dn:'Чт'},{k:'d26',n:'26',dn:'Пт'},
+  {k:'d29',n:'29',dn:'Пн'},{k:'d30',n:'30',dn:'Вт'},
+];
+const WEEKS=[
+  {k:'w1',lbl:'Нед.1<br>16–19',days:['d16','d17','d18','d19']},
+  {k:'w2',lbl:'Нед.2<br>22–26',days:['d22','d23','d24','d25','d26']},
+  {k:'w3',lbl:'Нед.3<br>29–30',days:['d29','d30']},
+];
+const DAY_KEYS=DAYS.map(d=>d.k);
+const MGR=['Менеджер 1','Менеджер 2','Менеджер 3','Менеджер 4','Менеджер 5','Менеджер 6','Менеджер 7','Менеджер 8','Менеджер 9','Менеджер 10'];
+const CLO=['Клоузер 1','Клоузер 2'];
+
+const L1M=[
+  {k:'lidy',  lbl:'Получено лидов',       inp:true},
+  {k:'rabota',lbl:'Взято в работу',        inp:true},
+  {k:'doz',   lbl:'Дозвоны',              inp:true},
+  {k:'nedoz', lbl:'Недозвоны',            inp:true},
+  {k:'cv_doz',lbl:'CV дозвоны%',          inp:false,pct:true,f:d=>safe(d.doz,d.lidy)},
+  {k:'kval',  lbl:'Квалифицированные',    inp:true},
+  {k:'nekval',lbl:'Неквалифицированные',  inp:true},
+  {k:'zapis', lbl:'Записан на ПУ',        inp:true,kpi:true},
+  {k:'neya',  lbl:'Неявка на ПУ',         inp:true},
+  {k:'perez', lbl:'Перезапись',           inp:true},
+  {k:'pu',    lbl:'ПУ ПРОВЕДЕН ★',        inp:true,star:true},
+  {k:'cv_lz', lbl:'CV лид→запись',        inp:false,pct:true,f:d=>safe(d.zapis,d.lidy)},
+  {k:'cv_zp', lbl:'CV запись→ПУ',         inp:false,pct:true,f:d=>safe(d.pu,d.zapis)},
+  {k:'cv_lp', lbl:'CV лид→ПУ',           inp:false,pct:true,f:d=>safe(d.pu,d.lidy)},
+];
+const L2M=[
+  {k:'lidy2', lbl:'Получено лидов после ПУ',inp:false,fromL1:true},
+  {k:'obr',   lbl:'Обработано',             inp:true},
+  {k:'sozv',  lbl:'Созвоны',               inp:true},
+  {k:'otkaz', lbl:'Отказы',               inp:true},
+  {k:'dum',   lbl:'Думают',               inp:true},
+  {k:'otl',   lbl:'Отложено',             inp:true},
+  {k:'prod',  lbl:'ПРОДАЖИ ★',            inp:true,star:true},
+  {k:'chast', lbl:'Частичная оплата',      inp:true},
+  {k:'poln',  lbl:'Полная оплата',         inp:true},
+  {k:'vyr',   lbl:'Выручка',              inp:true,rub:true},
+  {k:'sch',   lbl:'Средний чек',           inp:false,rub:true,f:d=>d.prod>0?Math.round(d.vyr/d.prod):null},
+  {k:'cv_pp', lbl:'CV ПУ→продажа',        inp:false,pct:true,f:d=>safe(d.prod,d.lidy2)},
+  {k:'cv_po', lbl:'CV ПУ→оплата',         inp:false,pct:true,f:d=>safe((d.chast||0)+(d.poln||0),d.lidy2)},
+];
+
+function safe(a,b){return(a!=null&&b!=null&&b>0)?a/b:null}
+function n(v){return Number(v)||0}
+
+let DATA={l1:{},l2:{}};
+function initData(){
+  for(let mi=0;mi<10;mi++){DATA.l1[mi]={};for(const m of L1M)DATA.l1[mi][m.k]={};}
+  for(let ci=0;ci<2;ci++){DATA.l2[ci]={};for(const m of L2M)DATA.l2[ci][m.k]={};}
+}
+function save(){try{localStorage.setItem('rnp_jun26',JSON.stringify(DATA));}catch(e){}}
+function load(){
+  try{
+    const s=localStorage.getItem('rnp_jun26');
+    if(!s)return;
+    const d=JSON.parse(s);
+    for(let mi=0;mi<10;mi++)if(d.l1&&d.l1[mi])for(const mk in d.l1[mi])if(DATA.l1[mi][mk]!==undefined)DATA.l1[mi][mk]=d.l1[mi][mk];
+    for(let ci=0;ci<2;ci++)if(d.l2&&d.l2[ci])for(const mk in d.l2[ci])if(DATA.l2[ci][mk]!==undefined)DATA.l2[ci][mk]=d.l2[ci][mk];
+  }catch(e){}
+}
+
+// get aggregated data object for L1 at day or over days
+function l1Agg(mi,dks){const d={};for(const m of L1M.filter(x=>x.inp))d[m.k]=dks.reduce((s,dk)=>s+n(DATA.l1[mi][m.k][dk]),0);return d;}
+function l1AggAll(dks){const d={};for(const m of L1M.filter(x=>x.inp)){d[m.k]=0;for(let mi=0;mi<10;mi++)d[m.k]+=dks.reduce((s,dk)=>s+n(DATA.l1[mi][m.k][dk]),0);}return d;}
+function l2Agg(ci,dks){
+  const d={};
+  for(const m of L2M.filter(x=>x.inp))d[m.k]=dks.reduce((s,dk)=>s+n(DATA.l2[ci][m.k][dk]),0);
+  d.lidy2=l1AggAll(dks).pu;
+  return d;
+}
+
+function getL1Cell(mi,mk,dk){
+  const m=L1M.find(x=>x.k===mk);
+  if(m.inp)return n(DATA.l1[mi][mk][dk]);
+  return m.f(l1Agg(mi,[dk]));
+}
+function getL1Tot(mi,mk,dks){
+  const m=L1M.find(x=>x.k===mk);
+  if(m.inp)return dks.reduce((s,dk)=>s+n(DATA.l1[mi][mk][dk]),0);
+  return m.f(l1Agg(mi,dks));
+}
+function getL1AllTot(mk,dks){
+  const m=L1M.find(x=>x.k===mk);
+  if(m.inp){let s=0;for(let mi=0;mi<10;mi++)s+=dks.reduce((a,dk)=>a+n(DATA.l1[mi][mk][dk]),0);return s;}
+  return m.f(l1AggAll(dks));
+}
+function getL2Cell(ci,mk,dk){
+  const m=L2M.find(x=>x.k===mk);
+  if(m.fromL1)return l1AggAll([dk]).pu;
+  if(m.inp)return n(DATA.l2[ci][mk][dk]);
+  const d=l2Agg(ci,[dk]);d.lidy2=l1AggAll([dk]).pu;
+  return m.f(d);
+}
+function getL2Tot(ci,mk,dks){
+  const m=L2M.find(x=>x.k===mk);
+  if(m.fromL1)return l1AggAll(dks).pu;
+  if(m.inp)return dks.reduce((s,dk)=>s+n(DATA.l2[ci][mk][dk]),0);
+  return m.f(l2Agg(ci,dks));
+}
+
+function fmt(v,pct,rub){
+  if(v===null||v===undefined||isNaN(v))return '—';
+  if(pct)return (v*100).toFixed(0)+'%';
+  if(rub)return v===0?'':Math.round(v).toLocaleString('ru');
+  return v===0?'':v;
+}
+
+let curMgr=0,curClo=0;
+
+function buildTableHeader(){
+  let h='<thead><tr><th class="metric-h">Метрика</th><th class="plan-h">ПЛАН</th>';
+  for(let wi=0;wi<WEEKS.length;wi++){
+    const w=WEEKS[wi];
+    for(let di=0;di<w.days.length;di++){
+      const day=DAYS.find(d=>d.k===w.days[di]);
+      h+=`<th${di===0?' class="wsep"':''}>${day.n}<br><small>${day.dn}</small></th>`;
+    }
+    h+=`<th class="total-h wsep">${w.lbl}</th>`;
+  }
+  h+=`<th class="total-h wsep">ИТОГО<br>месяц</th></tr></thead>`;
+  return h;
+}
+
+function renderL1(){
+  const mi=curMgr;
+  let h='<table>'+buildTableHeader()+'<tbody>';
+  for(const m of L1M){
+    const lc=m.star?'star':m.kpi?'kpi':'';
+    h+=`<tr><td class="metric-lbl ${lc}">${m.lbl}</td>`;
+    if(m.inp){const pv=DATA.l1[mi][m.k]['plan']||'';h+=`<td class="plan-inp"><input type="number" min="0" value="${pv}" data-ln="l1" data-mi="${mi}" data-mk="${m.k}" data-dk="plan"></td>`;}
+    else h+=`<td class="plan-cell">—</td>`;
+    for(let wi=0;wi<WEEKS.length;wi++){
+      const w=WEEKS[wi];
+      for(let di=0;di<w.days.length;di++){
+        const dk=w.days[di];const sep=di===0?' wsep':'';
+        if(m.inp){const v=DATA.l1[mi][m.k][dk]||'';const rc=m.star?'star-row':m.kpi?'kpi-row':'';h+=`<td class="${rc}${sep}"><input type="number" min="0" value="${v}" data-ln="l1" data-mi="${mi}" data-mk="${m.k}" data-dk="${dk}"></td>`;}
+        else{const v=getL1Cell(mi,m.k,dk);h+=`<td class="calc${m.pct?' pct':''}${sep}">${fmt(v,m.pct,false)}</td>`;}
+      }
+      const wt=getL1Tot(mi,m.k,w.days);
+      h+=`<td class="wtotal${m.pct?' pct':''} wsep">${fmt(wt,m.pct,false)}</td>`;
+    }
+    const mt=getL1Tot(mi,m.k,DAY_KEYS);
+    h+=`<td class="mtotal${m.pct?' pct':''} wsep">${fmt(mt,m.pct,false)}</td></tr>`;
+  }
+  h+='</tbody></table>';
+  document.getElementById('l1-table').innerHTML=h;
+  bindInputs();
+}
+
+function renderL2(){
+  const ci=curClo;
+  let h='<table>'+buildTableHeader()+'<tbody>';
+  for(const m of L2M){
+    const lc=m.star?'star':'';
+    h+=`<tr><td class="metric-lbl ${lc}">${m.lbl}</td>`;
+    if(m.inp){const pv=DATA.l2[ci][m.k]['plan']||'';h+=`<td class="plan-inp"><input type="number" min="0" value="${pv}" data-ln="l2" data-mi="${ci}" data-mk="${m.k}" data-dk="plan"></td>`;}
+    else h+=`<td class="plan-cell">—</td>`;
+    for(let wi=0;wi<WEEKS.length;wi++){
+      const w=WEEKS[wi];
+      for(let di=0;di<w.days.length;di++){
+        const dk=w.days[di];const sep=di===0?' wsep':'';
+        if(m.inp){const v=DATA.l2[ci][m.k][dk]||'';const rc=m.star?'star-row':'';h+=`<td class="${rc}${sep}"><input type="number" min="0" value="${v}" data-ln="l2" data-mi="${ci}" data-mk="${m.k}" data-dk="${dk}"></td>`;}
+        else{const v=getL2Cell(ci,m.k,dk);const extraCls=m.fromL1?' from-l1':m.pct?' pct':m.rub?' warn':'';h+=`<td class="calc${extraCls}${sep}">${fmt(v,m.pct,m.rub)}</td>`;}
+      }
+      const wt=getL2Tot(ci,m.k,w.days);
+      h+=`<td class="wtotal${m.pct?' pct':''} wsep" style="${m.rub?'color:#6a3a00;':''}">${fmt(wt,m.pct,m.rub)}</td>`;
+    }
+    const mt=getL2Tot(ci,m.k,DAY_KEYS);
+    h+=`<td class="mtotal${m.pct?' pct':''} wsep" style="${m.rub?'color:#4a2800;font-weight:700;':''}">${fmt(mt,m.pct,m.rub)}</td></tr>`;
+  }
+  h+='</tbody></table>';
+  document.getElementById('l2-table').innerHTML=h;
+  bindInputs();
+}
+
+function renderSvod(){
+  let h='';
+  // L1 manager summary
+  h+=`<div class="svod-section"><h3>Линия 1 — Итоги по менеджерам (16–30 июня)</h3><div class="tbl-wrap"><table class="svod-table"><thead><tr>`;
+  h+=`<th style="text-align:left;min-width:120px">Менеджер</th>`;
+  const sk1=['lidy','doz','kval','zapis','pu','cv_lp'],sl1=['Лидов','Дозвоны','Квал.','Записан на ПУ','ПУ ★','CV лид→ПУ'];
+  sl1.forEach(l=>h+=`<th>${l}</th>`);
+  h+=`</tr></thead><tbody>`;
+  for(let mi=0;mi<10;mi++){
+    h+=`<tr><td class="name">${MGR[mi]}</td>`;
+    sk1.forEach((mk,ki)=>{const m=L1M.find(x=>x.k===mk);const v=getL1Tot(mi,mk,DAY_KEYS);h+=`<td class="${m.star?'good':m.pct?'warn':''}">${fmt(v,m.pct,false)}</td>`;});
+    h+='</tr>';
+  }
+  h+=`<tr style="border-top:2px solid #2f5597;background:#dce6f1"><td class="name" style="color:#0a3010">ИТОГО Л1</td>`;
+  sk1.forEach((mk,ki)=>{const m=L1M.find(x=>x.k===mk);const v=getL1AllTot(mk,DAY_KEYS);h+=`<td class="good" style="font-weight:700">${fmt(v,m.pct,false)}</td>`;});
+  h+=`</tr></tbody></table></div></div>`;
+
+  // L2 closer summary
+  h+=`<div class="svod-section"><h3>Линия 2 — Итоги по клоузерам (16–30 июня)</h3><div class="tbl-wrap"><table class="svod-table"><thead><tr>`;
+  h+=`<th style="text-align:left;min-width:120px">Клоузер</th>`;
+  const sk2=['lidy2','sozv','prod','chast','poln','vyr','sch','cv_pp'],sl2=['Лидов после ПУ','Созвоны','Продажи ★','Частичная','Полная','Выручка','Ср.чек','CV→продажа'];
+  sl2.forEach(l=>h+=`<th>${l}</th>`);
+  h+=`</tr></thead><tbody>`;
+  for(let ci=0;ci<2;ci++){
+    h+=`<tr><td class="name">${CLO[ci]}</td>`;
+    sk2.forEach(mk=>{const m=L2M.find(x=>x.k===mk);const v=getL2Tot(ci,mk,DAY_KEYS);h+=`<td class="${m.star?'good':m.pct?'warn':m.rub?'money':''}">${fmt(v,m.pct,m.rub)}</td>`;});
+    h+='</tr>';
+  }
+  h+=`</tbody></table></div></div>`;
+
+  // Daily funnel
+  h+=`<div class="svod-section"><h3>Воронка по дням: ПУ ПРОВЕДЕН → ПРОДАЖИ → ВЫРУЧКА</h3><div class="tbl-wrap"><table class="svod-table"><thead><tr>`;
+  h+=`<th style="text-align:left;min-width:140px">Метрика</th>`;
+  DAYS.forEach(d=>h+=`<th>${d.n}<br><small>${d.dn}</small></th>`);
+  h+=`<th style="background:#b0c8e0">ИТОГО</th></tr></thead><tbody>`;
+
+  const srows=[
+    {lbl:'ПУ ПРОВЕДЕН (все менеджеры)',fn:dk=>getL1AllTot('pu',[dk]),ft:dks=>getL1AllTot('pu',dks),cls:'good'},
+    {lbl:'ПРОДАЖИ (все клоузеры)',fn:dk=>{let s=0;for(let ci=0;ci<2;ci++)s+=getL2Cell(ci,'prod',dk);return s;},ft:dks=>{let s=0;for(let ci=0;ci<2;ci++)s+=getL2Tot(ci,'prod',dks);return s;},cls:'good'},
+    {lbl:'Выручка',fn:dk=>{let s=0;for(let ci=0;ci<2;ci++)s+=getL2Cell(ci,'vyr',dk);return s;},ft:dks=>{let s=0;for(let ci=0;ci<2;ci++)s+=getL2Tot(ci,'vyr',dks);return s;},cls:'money',rub:true},
+    {lbl:'CV ПУ→продажа',fn:dk=>{const pu=getL1AllTot('pu',[dk]);let pr=0;for(let ci=0;ci<2;ci++)pr+=getL2Cell(ci,'prod',dk);return safe(pr,pu);},ft:dks=>{const pu=getL1AllTot('pu',dks);let pr=0;for(let ci=0;ci<2;ci++)pr+=getL2Tot(ci,'prod',dks);return safe(pr,pu);},cls:'warn',pct:true},
+  ];
+  srows.forEach(r=>{
+    h+=`<tr><td class="name">${r.lbl}</td>`;
+    DAYS.forEach(d=>{const v=r.fn(d.k);h+=`<td class="${r.cls}">${fmt(v,r.pct||false,r.rub||false)}</td>`;});
+    const vt=r.ft(DAY_KEYS);h+=`<td class="${r.cls}" style="font-weight:700">${fmt(vt,r.pct||false,r.rub||false)}</td>`;
+    h+='</tr>';
+  });
+  h+=`</tbody></table></div></div>`;
+  document.getElementById('svod-content').innerHTML=h;
+}
+
+function bindInputs(){
+  document.querySelectorAll('input[type=number][data-ln]').forEach(inp=>{
+    inp.addEventListener('change',function(){
+      const{ln,mi,mk,dk}=this.dataset;
+      const v=this.value===''?'':Number(this.value);
+      if(ln==='l1')DATA.l1[Number(mi)][mk][dk]=v;
+      else DATA.l2[Number(mi)][mk][dk]=v;
+      save();
+      if(ln==='l1')renderL1(); else renderL2();
+    });
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.target.blur();e.target.dispatchEvent(new Event('change'));}});
+  });
+}
+
+function showTab(t,btn){
+  document.querySelectorAll('.tab-content').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  btn.classList.add('active');
+  if(t==='svod')renderSvod();
+}
+
+initData();load();
+
+const mbar=document.getElementById('mgr-bar');
+MGR.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;if(i===0)b.classList.add('active');b.onclick=()=>{curMgr=i;document.querySelectorAll('#mgr-bar button').forEach((x,j)=>x.classList.toggle('active',j===i));renderL1();};mbar.appendChild(b);});
+
+const cbar=document.getElementById('closer-bar');
+CLO.forEach((name,i)=>{const b=document.createElement('button');b.textContent=name;if(i===0)b.classList.add('active');b.onclick=()=>{curClo=i;document.querySelectorAll('#closer-bar button').forEach((x,j)=>x.classList.toggle('active',j===i));renderL2();};cbar.appendChild(b);});
+
+renderL1();renderL2();
+</script>
+</body>
+</html>
